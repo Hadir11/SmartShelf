@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+
+# modèles et images de test
+*.pt
+computer-vision/inference/*.jpg
+runs/

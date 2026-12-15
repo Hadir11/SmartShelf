@@ -1,0 +1,116 @@
+
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <p>Vue d'ensemble de l'inventaire, des détections et des prévisions.</p>
+</div>
+
+<div class="notice err" *ngIf="error">{{error}}</div>
+
+<div class="grid4" *ngIf="summary">
+  <div class="stat accent">
+    <div class="label">Produits suivis</div>
+    <div class="value">{{summary.total_products}}</div>
+    <div class="hint">Catégories actives dans le système</div>
+  </div>
+  <div class="stat">
+    <div class="label">Stock total (enregistré)</div>
+    <div class="value">{{summary.total_stock}}</div>
+    <div class="hint">Unités en stock physique</div>
+  </div>
+  <div class="stat" [class.danger]="summary.low_stock_count>0">
+    <div class="label">Stocks faibles</div>
+    <div class="value">{{summary.low_stock_count}}</div>
+    <div class="hint">Produits sous le seuil minimum</div>
+  </div>
+  <div class="stat">
+    <div class="label">Ventes (30 jours)</div>
+    <div class="value">{{summary.total_sales_30d}}</div>
+    <div class="hint">{{summary.detections_count}} détections réalisées</div>
+  </div>
+</div>
+
+<div class="grid2 section-gap" *ngIf="overview">
+  <div class="card">
+    <h3>Stock par catégorie</h3>
+    <div class="bars" *ngIf="overview.stock_by_category?.length; else noStock">
+      <div class="bar-row" *ngFor="let s of overview.stock_by_category">
+        <div class="bar-label">{{s.category}}</div>
+        <div class="bar-track"><div class="bar-fill" [style.width.%]="(s.quantity/maxStock())*100"></div></div>
+        <div class="bar-val">{{s.quantity}}</div>
+      </div>
+    </div>
+    <ng-template #noStock><div class="empty">Aucune donnée de stock.</div></ng-template>
+  </div>
+
+  <div class="card">
+    <h3>Ventes (14 derniers jours)</h3>
+    <div class="chart" *ngIf="overview.sales_series?.length; else noSales">
+      <div class="chart-cols">
+        <div class="col" *ngFor="let d of overview.sales_series">
+          <div class="col-bar" [style.height.px]="barH(d.quantity_sold, maxSale())" [title]="d.date + ': ' + d.quantity_sold"></div>
+          <div class="col-val">{{d.quantity_sold}}</div>
+        </div>
+      </div>
+      <div class="chart-legend muted">Volume vendu par jour (tous produits)</div>
+    </div>
+    <ng-template #noSales><div class="empty">Aucune vente enregistrée.</div></ng-template>
+  </div>
+</div>
+
+<div class="grid2 section-gap">
+  <div class="card">
+    <div class="card-head">
+      <h3>Recommandations de réapprovisionnement</h3>
+      <a routerLink="/forecasting" class="link">Voir tout →</a>
+    </div>
+    <table *ngIf="recommendations.length; else noReco">
+      <thead><tr><th>Produit</th><th>Stock</th><th>Demande (7j)</th><th>À commander</th><th>Statut</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let r of recommendations">
+          <td><strong>{{r.product}}</strong></td>
+          <td>{{r.current_stock}}</td>
+          <td>{{r.demand_forecast ?? '-'}}</td>
+          <td>{{r.recommended_order}}</td>
+          <td>
+            <span class="badge" [class.badge-danger]="r.recommended_order>0" [class.badge-ok]="r.recommended_order===0" [class.badge-neutral]="r.status==='données insuffisantes'">{{r.status}}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+    <ng-template #noReco><div class="empty">Lancez une prévision pour obtenir des recommandations.</div></ng-template>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <h3>Détections récentes</h3>
+      <a routerLink="/detection" class="link">Analyser une image →</a>
+    </div>
+    <div *ngIf="overview?.recent_detections?.length; else noDet" class="det-list">
+      <div class="det-item" *ngFor="let d of overview.recent_detections">
+        <img [src]="api.mediaUrl(d.result_path)" alt="Résultat détection" class="det-thumb" loading="lazy">
+        <div class="det-meta">
+          <div class="det-title">Détection #{{d.id}}</div>
+          <div class="muted">{{d.total_items}} objets · confiance moy. {{(d.avg_confidence*100) | number:'1.0-0'}}%</div>
+          <div class="muted small">{{d.created_at | date:'dd/MM/yyyy HH:mm'}}</div>
+        </div>
+      </div>
+    </div>
+    <ng-template #noDet><div class="empty">Aucune détection. <a routerLink="/detection">Importer une photo</a>.</div></ng-template>
+  </div>
+</div>
+
+<div class="card section-gap" *ngIf="overview?.low_stock?.length">
+  <h3>⚠ Produits à surveiller (stock faible)</h3>
+  <table>
+    <thead><tr><th>Produit</th><th>Catégorie</th><th>Stock actuel</th><th>Seuil min.</th><th>Statut</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let p of overview.low_stock">
+        <td><strong>{{p.name}}</strong></td>
+        <td>{{p.category}}</td>
+        <td>{{p.current_stock}}</td>
+        <td>{{p.min_quantity}}</td>
+        <td><span class="badge badge-danger">Stock faible</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>

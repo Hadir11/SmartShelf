@@ -1,0 +1,93 @@
+
+<div class="page-head">
+  <h1>Produits &amp; Stock</h1>
+  <p>Gérez les produits, le stock physique enregistré et les mouvements.</p>
+</div>
+
+<div class="notice" *ngIf="msg">{{msg}}</div>
+<div class="notice err" *ngIf="err">{{err}}</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>{{editId ? 'Modifier le produit' : 'Ajouter un produit'}}</h3>
+    <div class="form-row">
+      <div class="field"><label>Nom</label><input [(ngModel)]="form.name" placeholder="Ex: Bouteilles d'eau"></div>
+      <div class="field"><label>Catégorie</label>
+        <select [(ngModel)]="form.category">
+          <option>Bouteilles</option><option>Canettes</option><option>Boîtes</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Stock actuel</label><input type="number" [(ngModel)]="form.current_stock" min="0"></div>
+      <div class="field"><label>Seuil minimum</label><input type="number" [(ngModel)]="form.min_quantity" min="0"></div>
+      <div class="field"><label>Unité</label><input [(ngModel)]="form.unit"></div>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-primary" (click)="save()">{{editId ? 'Enregistrer' : 'Ajouter'}}</button>
+      <button class="btn btn-ghost" *ngIf="editId" (click)="reset()">Annuler</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Enregistrer un mouvement</h3>
+    <div class="form-row">
+      <div class="field"><label>Produit</label>
+        <select [(ngModel)]="moveForm.product_id">
+          <option *ngFor="let p of products" [ngValue]="p.id">{{p.name}}</option>
+        </select>
+      </div>
+      <div class="field"><label>Type</label>
+        <select [(ngModel)]="moveForm.type">
+          <option value="IN">Entrée (IN)</option>
+          <option value="OUT">Sortie (OUT)</option>
+          <option value="ADJUST">Ajustement (+/-)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field"><label>Quantité</label><input type="number" [(ngModel)]="moveForm.quantity"></div>
+      <div class="field"><label>Note</label><input [(ngModel)]="moveForm.note" placeholder="Optionnel"></div>
+    </div>
+    <button class="btn btn-primary" (click)="saveMove()" [disabled]="!products.length">Valider le mouvement</button>
+    <p class="muted" style="margin-top:.8rem;font-size:.82rem">Le stock physique enregistré est mis à jour. Les détections image sont enregistrées séparément comme estimation visuelle.</p>
+  </div>
+</div>
+
+<div class="card section-gap">
+  <h3>Liste des produits</h3>
+  <table *ngIf="products.length; else empty">
+    <thead><tr><th>Produit</th><th>Catégorie</th><th>Stock</th><th>Seuil min.</th><th>Statut</th><th>Actions</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let p of products">
+        <td><strong>{{p.name}}</strong></td>
+        <td>{{p.category}}</td>
+        <td>{{p.current_stock}} {{p.unit}}</td>
+        <td>{{p.min_quantity}}</td>
+        <td><span class="badge" [ngClass]="status(p).cls">{{status(p).label}}</span></td>
+        <td class="row-actions">
+          <button class="btn btn-ghost btn-sm" (click)="edit(p)">Modifier</button>
+          <button class="btn btn-danger btn-sm" (click)="remove(p)">Supprimer</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #empty><div class="empty">Aucun produit. Ajoutez-en un ci-dessus.</div></ng-template>
+</div>
+
+<div class="card section-gap">
+  <h3>Mouvements récents</h3>
+  <table *ngIf="movements.length; else noMove">
+    <thead><tr><th>Date</th><th>Produit ID</th><th>Type</th><th>Quantité</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let m of movements">
+        <td>{{m.created_at | date:'dd/MM/yyyy HH:mm'}}</td>
+        <td>#{{m.product_id}}</td>
+        <td><span class="badge" [class.badge-ok]="m.type==='IN'" [class.badge-warn]="m.type==='OUT' || m.type==='ADJUST'" [class.badge-neutral]="m.type==='DETECTION'">{{m.type}}</span></td>
+        <td>{{m.quantity}}</td>
+        <td class="muted">{{m.note}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #noMove><div class="empty">Aucun mouvement.</div></ng-template>
+</div>

@@ -1,0 +1,36 @@
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">SS</div>
+      <div>
+        <div class="brand-name">SmartShelf</div>
+        <div class="brand-sub">Inventory Assistant</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"><span class="nav-ico">▣</span>Dashboard</a>
+      <a routerLink="/products" routerLinkActive="active"><span class="nav-ico">◫</span>Produits &amp; Stock</a>
+      <a routerLink="/detection" routerLinkActive="active"><span class="nav-ico">◉</span>Détection</a>
+      <a routerLink="/forecasting" routerLinkActive="active"><span class="nav-ico">↗</span>Prévisions</a>
+    </nav>
+    <div class="sidebar-foot">
+      <p>SmartShelf v1.0</p>
+      <p>CV · YOLO · FastAPI · Angular</p>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title">Plateforme intelligente de suivi des stocks</span>
+      </div>
+      <div class="topbar-right">
+        <span class="pill">Hadir Mejri</span>
+      </div>
+    </header>
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+    <footer class="footer">© {{year}} SmartShelf — Projet personnel (Computer Vision &amp; Data Science)</footer>
+  </div>
+</div>

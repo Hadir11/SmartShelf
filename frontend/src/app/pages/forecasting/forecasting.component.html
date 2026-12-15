@@ -1,0 +1,127 @@
+
+<div class="page-head">
+  <h1>Ventes &amp; Prévisions</h1>
+  <p>Analysez l'historique des ventes, prévoyez la demande et obtenez des recommandations de réapprovisionnement.</p>
+</div>
+
+<div class="notice" *ngIf="msg">{{msg}}</div>
+<div class="notice err" *ngIf="err">{{err}}</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Ajouter une vente</h3>
+    <div class="form-row">
+      <div class="field"><label>Produit</label>
+        <select [(ngModel)]="saleForm.product_id">
+          <option *ngFor="let p of products" [ngValue]="p.id">{{p.name}}</option>
+        </select>
+      </div>
+      <div class="field"><label>Date</label><input type="date" [(ngModel)]="saleForm.date"></div>
+      <div class="field"><label>Quantité vendue</label><input type="number" min="0" [(ngModel)]="saleForm.quantity_sold"></div>
+    </div>
+    <div class="row-actions">
+      <button class="btn btn-primary" (click)="addSale()" [disabled]="!products.length">Enregistrer</button>
+      <label class="btn btn-ghost" style="cursor:pointer">Importer CSV <input type="file" accept=".csv" (change)="onImport()" style="display:none"></label>
+    </div>
+    <p class="muted small" style="margin-top:.8rem">CSV attendu : colonnes <code>date, product, quantity_sold</code>.</p>
+  </div>
+
+  <div class="card">
+    <h3>Lancer la prévision</h3>
+    <div class="form-row">
+      <div class="field"><label>Horizon (jours)</label><input type="number" min="1" max="30" [(ngModel)]="daysAhead"></div>
+      <div class="field"><label>Fenêtre moyenne mobile (jours)</label><input type="number" min="2" max="30" [(ngModel)]="window"></div>
+    </div>
+    <button class="btn btn-primary" (click)="run()" [disabled]="loading">{{loading ? 'Calcul...' : 'Calculer les prévisions'}}</button>
+    <p class="muted small" style="margin-top:.8rem">Méthode : moyenne mobile (baseline) comparée à une régression linéaire. Métriques : MAE / RMSE.</p>
+
+    <div class="chart section-gap" *ngIf="chartData.length">
+      <div class="mini-title">Ventes récentes (tous produits)</div>
+      <div class="chart-cols">
+        <div class="col" *ngFor="let d of chartData">
+          <div class="col-bar" [style.height.px]="barH(d.value)" [title]="d.date+': '+d.value"></div>
+          <div class="col-lbl">{{d.date}}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card section-gap">
+  <h3>Recommandations de réapprovisionnement</h3>
+  <table *ngIf="recommendations.length; else noReco">
+    <thead><tr><th>Produit</th><th>Stock actuel</th><th>Vente moy./jour</th><th>Demande prévue</th><th>À commander</th><th>Statut</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let r of recommendations">
+        <td><strong>{{r.product}}</strong><div class="muted small">{{r.category}}</div></td>
+        <td>{{r.current_stock}}</td>
+        <td>{{r.avg_daily ?? '-'}}</td>
+        <td>{{r.demand_forecast ?? '-'}}</td>
+        <td><strong [class.danger-text]="r.recommended_order>0">{{r.recommended_order}}</strong></td>
+        <td><span class="badge" [class.badge-danger]="r.recommended_order>0" [class.badge-ok]="r.recommended_order===0" [class.badge-neutral]="r.status==='données insuffisantes'">{{r.status}}</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #noReco><div class="empty">Aucune recommandation. Ajoutez des ventes puis lancez la prévision.</div></ng-template>
+</div>
+
+<div class="forecast-results section-gap" *ngIf="forecastResults.length">
+  <div class="card" *ngFor="let r of forecastResults">
+    <div class="card-head">
+      <h3>{{r.product}} <span class="muted" style="font-weight:500">({{r.category}})</span></h3>
+      <span class="badge" [class.badge-danger]="r.recommendation?.recommended_order>0" [class.badge-ok]="r.recommendation?.recommended_order===0">{{r.recommendation?.status}}</span>
+    </div>
+    <div class="stats-row">
+      <div class="mini-stat"><div class="mini-val">{{r.current_stock}}</div><div class="mini-lbl">Stock actuel</div></div>
+      <div class="mini-stat"><div class="mini-val">{{r.avg_daily}}</div><div class="mini-lbl">Moy. / jour</div></div>
+      <div class="mini-stat"><div class="mini-val">{{r.recommendation?.demand_forecast}}</div><div class="mini-lbl">Demande prévue</div></div>
+      <div class="mini-stat"><div class="mini-val" [class.danger-text]="r.recommendation?.recommended_order>0">{{r.recommendation?.recommended_order}}</div><div class="mini-lbl">À commander</div></div>
+    </div>
+
+    <div class="grid2 section-gap">
+      <div>
+        <div class="mini-title">Historique + prévision</div>
+        <div class="chart-cols">
+          <div class="col" *ngFor="let h of (r.history||[]).slice(-10)">
+            <div class="col-bar hist" [style.height.px]="hVal(h.quantity_sold, maxForecast(r))" [title]="'Vendu: '+h.quantity_sold"></div>
+            <div class="col-lbl">{{h.date.slice(5)}}</div>
+          </div>
+          <div class="col sep" *ngIf="r.forecast?.length"><div class="sep-line"></div></div>
+          <div class="col" *ngFor="let f of r.forecast">
+            <div class="col-bar pred" [style.height.px]="hVal(f.predicted_quantity, maxForecast(r))" [title]="'Prévu: '+f.predicted_quantity"></div>
+            <div class="col-lbl">{{f.date.slice(5)}}</div>
+          </div>
+        </div>
+        <div class="legend"><span><i class="dot hist"></i> Historique</span><span><i class="dot pred"></i> Prévision</span></div>
+      </div>
+      <div>
+        <div class="mini-title">Qualité du modèle</div>
+        <table>
+          <tbody>
+            <tr><td>Modèle retenu</td><td><strong>{{r.model}}</strong></td></tr>
+            <tr><td>MAE</td><td>{{r.metrics?.mae}}</td></tr>
+            <tr><td>RMSE</td><td>{{r.metrics?.rmse}}</td></tr>
+            <tr><td>MAE (moy. mobile)</td><td>{{r.comparison?.moving_average_mae}}</td></tr>
+            <tr><td>MAE (régression lin.)</td><td>{{r.comparison?.linear_regression_mae}}</td></tr>
+          </tbody>
+        </table>
+        <p class="muted small" style="margin-top:.6rem">Le modèle avec la plus faible MAE est retenu automatiquement.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card section-gap">
+  <h3>Historique des ventes (récent)</h3>
+  <table *ngIf="sales.length; else noSales">
+    <thead><tr><th>Date</th><th>Produit</th><th>Quantité vendue</th></tr></thead>
+    <tbody>
+      <tr *ngFor="let s of sales">
+        <td>{{s.date}}</td>
+        <td>{{productName(s.product_id)}}</td>
+        <td>{{s.quantity_sold}}</td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #noSales><div class="empty">Aucune vente. Ajoutez des ventes ou importez un CSV.</div></ng-template>
+</div>

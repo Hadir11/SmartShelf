@@ -1,0 +1,71 @@
+
+<div class="page-head">
+  <h1>Détection de produits</h1>
+  <p>Importez une photo d'étagère : YOLO détecte les objets, compte les produits et enregistre le résultat.</p>
+</div>
+
+<div class="notice err" *ngIf="error">{{error}}</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Analyser une image</h3>
+    <div class="upload-box">
+      <p class="muted">Photo d'étagère (JPG/PNG) — catégories cibles : Bouteilles, Canettes, Boîtes.</p>
+      <input type="file" accept="image/*" (change)="onFile()">
+      <div class="preview" *ngIf="preview">
+        <img [src]="preview" alt="Aperçu de l'image importée">
+      </div>
+      <div class="row-actions" style="margin-top:1rem">
+        <button class="btn btn-primary" (click)="analyze()" [disabled]="!file || loading">
+          {{loading ? 'Analyse en cours...' : 'Lancer la détection'}}
+        </button>
+      </div>
+      <p class="muted small" style="margin-top:.8rem">Le modèle utilisé est YOLO (Ultralytics). Les classes COCO proches (bottle, cup, bowl...) sont mappées vers les catégories métier.</p>
+    </div>
+  </div>
+
+  <div class="card" *ngIf="selected; else noSel">
+    <div class="card-head">
+      <h3>Résultat — Détection #{{selected.id}}</h3>
+      <span class="muted small">{{selected.created_at | date:'dd/MM/yyyy HH:mm'}}</span>
+    </div>
+    <img [src]="api.mediaUrl(selected.result_path)" alt="Image annotée avec les détections" class="result-img">
+    <div class="stats-row">
+      <div class="mini-stat"><div class="mini-val">{{selected.total_items}}</div><div class="mini-lbl">Objets comptés</div></div>
+      <div class="mini-stat"><div class="mini-val">{{(selected.avg_confidence*100) | number:'1.0-0'}}%</div><div class="mini-lbl">Confiance moyenne</div></div>
+      <div class="mini-stat"><div class="mini-val">{{selected.items.length}}</div><div class="mini-lbl">Catégories</div></div>
+    </div>
+    <table style="margin-top:1rem">
+      <thead><tr><th>Catégorie</th><th>Label YOLO</th><th>Quantité détectée</th><th>Confiance</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let it of selected.items">
+          <td><strong>{{it.category}}</strong></td>
+          <td class="muted">{{it.label}}</td>
+          <td>{{it.count}}</td>
+          <td>{{(it.confidence*100) | number:'1.0-0'}}%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <ng-template #noSel>
+    <div class="card"><h3>Résultat</h3><div class="empty">Aucune détection pour le moment. Importez une image pour commencer.</div></div>
+  </ng-template>
+</div>
+
+<div class="card section-gap">
+  <h3>Historique des détections</h3>
+  <table *ngIf="detections.length; else noHist">
+    <thead><tr><th>ID</th><th>Date</th><th>Objets</th><th>Confiance moy.</th><th>Image</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let d of detections" (click)="pick(d)" class="clickable" [class.selected-row]="selected?.id===d.id">
+        <td>#{{d.id}}</td>
+        <td>{{d.created_at | date:'dd/MM/yyyy HH:mm'}}</td>
+        <td>{{d.total_items}}</td>
+        <td>{{(d.avg_confidence*100) | number:'1.0-0'}}%</td>
+        <td><img [src]="api.mediaUrl(d.result_path)" alt="miniature" class="thumb"></td>
+        <td><button class="btn btn-ghost btn-sm" (click)="pick(d); .stopPropagation()">Voir</button></td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #noHist><div class="empty">Aucune détection enregistrée.</div></ng-template>
+</div>

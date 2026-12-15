@@ -1,9 +1,14 @@
-.venv/
-__pycache__/
+﻿__pycache__/
 *.pyc
+.venv/
+venv/
 .env
-
-# modèles et images de test
+*.db
+backend/uploads/*
+!backend/uploads/.gitkeep
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+.DS_Store
 *.pt
-computer-vision/inference/*.jpg
-runs/
+computer-vision/dataset/test_results/

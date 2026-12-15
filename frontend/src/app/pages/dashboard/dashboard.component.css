@@ -1,22 +1,22 @@
 
 .bars{display:flex;flex-direction:column;gap:.9rem}
 .bar-row{display:grid;grid-template-columns:110px 1fr 40px;gap:.8rem;align-items:center}
-.bar-label{font-size:.9rem;color:#445a59;font-weight:600}
-.bar-track{height:12px;background:#edf2f1;border-radius:999px;overflow:hidden}
-.bar-fill{height:100%;background:linear-gradient(90deg,#2a9d8f,#5bc4b4);border-radius:999px;min-width:4px}
-.bar-val{font-weight:700;color:#1e2b2b;text-align:right}
+.bar-label{font-size:.9rem;color:#5a4a42;font-weight:600}
+.bar-track{height:12px;background:#efe7e0;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#a97c62,#d8b79f);border-radius:999px;min-width:4px}
+.bar-val{font-weight:700;color:#3b2f2a;text-align:right}
 .chart-cols{display:flex;align-items:flex-end;gap:.5rem;min-height:170px;padding-top:.5rem;overflow-x:auto}
 .col{display:flex;flex-direction:column;align-items:center;gap:.35rem;min-width:28px;flex:1}
-.col-bar{width:100%;max-width:36px;background:linear-gradient(180deg,#5bc4b4,#1f7a70);border-radius:6px 6px 0 0;min-height:4px}
-.col-val{font-size:.68rem;color:#6b8180}
+.col-bar{width:100%;max-width:36px;background:linear-gradient(180deg,#d8b79f,#a97c62);border-radius:6px 6px 0 0;min-height:4px}
+.col-val{font-size:.68rem;color:#7a6a61}
 .chart-legend{margin-top:.8rem;font-size:.8rem}
 .card-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
 .card-head h3{margin:0}
-.link{color:#1f7a70;font-weight:700;text-decoration:none;font-size:.88rem}
+.link{color:#a97c62;font-weight:700;text-decoration:none;font-size:.88rem}
 .link:hover{text-decoration:underline}
 .det-list{display:flex;flex-direction:column;gap:.8rem}
 .det-item{display:flex;gap:.9rem;align-items:center}
-.det-thumb{width:84px;height:60px;object-fit:cover;border-radius:8px;background:#eef2f1;border:1px solid #e1e8e7}
+.det-thumb{width:84px;height:60px;object-fit:cover;border-radius:8px;background:#f3ece6;border:1px solid #e8ddd5}
 .det-title{font-weight:700;font-size:.92rem}
 .small{font-size:.78rem}
 @media (max-width:700px){.bar-row{grid-template-columns:90px 1fr 34px}}

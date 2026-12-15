@@ -1,4 +1,3 @@
-
 <div class="page-head">
   <h1>Ventes &amp; Prévisions</h1>
   <p>Analysez l'historique des ventes, prévoyez la demande et obtenez des recommandations de réapprovisionnement.</p>
@@ -21,7 +20,7 @@
     </div>
     <div class="row-actions">
       <button class="btn btn-primary" (click)="addSale()" [disabled]="!products.length">Enregistrer</button>
-      <label class="btn btn-ghost" style="cursor:pointer">Importer CSV <input type="file" accept=".csv" (change)="onImport()" style="display:none"></label>
+      <label class="btn btn-ghost" style="cursor:pointer">Importer CSV <input type="file" accept=".csv" (change)="onImport($event)" style="display:none"></label>
     </div>
     <p class="muted small" style="margin-top:.8rem">CSV attendu : colonnes <code>date, product, quantity_sold</code>.</p>
   </div>
